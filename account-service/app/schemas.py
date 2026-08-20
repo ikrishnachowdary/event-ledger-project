@@ -31,7 +31,12 @@ class ApplyTransactionRequest(BaseModel):
 
 
 class TransactionResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_encoders={
+            Decimal: lambda value: float(value),
+        },
+    )
 
     eventId: str
     accountId: str
@@ -48,6 +53,12 @@ class ApplyTransactionResponse(BaseModel):
 
 
 class BalanceResponse(BaseModel):
+    model_config = ConfigDict(
+        json_encoders={
+            Decimal: lambda value: float(value),
+        },
+    )
+
     accountId: str
     currency: str | None
     balance: Decimal
