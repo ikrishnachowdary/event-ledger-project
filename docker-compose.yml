@@ -1,0 +1,46 @@
+services:
+  account-service:
+    build:
+      context: .
+      dockerfile: account-service/Dockerfile
+    environment:
+      ACCOUNT_DATABASE_URL: sqlite:///./data/accounts.db
+    ports:
+      - "8001:8001"
+    volumes:
+      - account-data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    depends_on:
+      account-service:
+        condition: service_healthy
+    environment:
+      GATEWAY_DATABASE_URL: sqlite:///./data/gateway.db
+      ACCOUNT_SERVICE_URL: http://account-service:8001
+      REQUEST_TIMEOUT_SECONDS: "1.5"
+      RETRY_ATTEMPTS: "2"
+      CIRCUIT_BREAKER_FAILURE_THRESHOLD: "3"
+      CIRCUIT_BREAKER_RECOVERY_SECONDS: "15"
+    ports:
+      - "8000:8000"
+    volumes:
+      - gateway-data:/app/data
+
+volumes:
+  account-data:
+  gateway-data:

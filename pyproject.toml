@@ -6,8 +6,8 @@ requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
 testpaths = [
-    "gateway/tests",
     "account-service/tests",
+    "gateway/tests",
     "integration-tests",
 ]
 asyncio_mode = "auto"
