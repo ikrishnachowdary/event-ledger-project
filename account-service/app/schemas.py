@@ -5,8 +5,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from enum import StrEnum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 
 class TransactionType(StrEnum):
     CREDIT = "CREDIT"
@@ -31,12 +30,7 @@ class ApplyTransactionRequest(BaseModel):
 
 
 class TransactionResponse(BaseModel):
-    model_config = ConfigDict(
-        from_attributes=True,
-        json_encoders={
-            Decimal: lambda value: float(value),
-        },
-    )
+    model_config = ConfigDict(from_attributes=True)
 
     eventId: str
     accountId: str
@@ -46,6 +40,9 @@ class TransactionResponse(BaseModel):
     eventTimestamp: datetime
     metadata: dict[str, Any] | None = None
 
+    @field_serializer("amount")
+    def serialize_amount(self, value: Decimal) -> float:
+        return float(value)
 
 class ApplyTransactionResponse(BaseModel):
     transaction: TransactionResponse
@@ -53,16 +50,14 @@ class ApplyTransactionResponse(BaseModel):
 
 
 class BalanceResponse(BaseModel):
-    model_config = ConfigDict(
-        json_encoders={
-            Decimal: lambda value: float(value),
-        },
-    )
-
     accountId: str
     currency: str | None
     balance: Decimal
     transactionCount: int
+
+    @field_serializer("balance")
+    def serialize_balance(self, value: Decimal) -> float:
+        return float(value)
 
 
 class AccountResponse(BaseModel):
